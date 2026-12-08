@@ -954,6 +954,19 @@ async def test_a_needs_reauth_flip_pushes_to_entities(hass: HomeAssistant) -> No
     assert updates >= 1
 
 
+async def test_now_playing_overlay_visibility_event_drives_the_flag(hass: HomeAssistant) -> None:
+    """The contract snapshot seeds it hidden; an older app's snapshot (no field) reads as shown."""
+    coord = make_coordinator(hass)
+    assert coord.data.now_playing_overlay_visible is False
+    assert coord._apply({"type": "overlay_now_playing_visibility", "visible": True})
+    assert coord.data.now_playing_overlay_visible is True
+    assert coord._apply(
+        {"type": "overlay_now_playing_visibility", "visible": False, "source": "rule"}
+    )
+    assert coord.data.now_playing_overlay_visible is False
+    assert _state_from_snapshot({}).now_playing_overlay_visible is True
+
+
 async def test_input_overlay_visibility_event_drives_the_flag(hass: HomeAssistant) -> None:
     """The cutscene switch: the event carries the flag + the app's auto-show time. The contract
     snapshot seeds it hidden-with-a-timer; an older app's snapshot (no field) reads as shown."""

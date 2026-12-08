@@ -383,6 +383,35 @@ async def test_afk_services(hass: HomeAssistant) -> None:
     }
 
 
+async def test_set_now_playing_overlay_visible_maps_to_the_three_actions(
+    hass: HomeAssistant,
+) -> None:
+    entry = await _setup(hass)
+    for visible, action in (
+        ("false", "overlay_now_playing_hide"),
+        ("true", "overlay_now_playing_show"),
+        ("toggle", "overlay_now_playing_toggle"),
+    ):
+        await _call(hass, "set_now_playing_overlay_visible", {"visible": visible})
+        assert _client(hass, entry.entry_id).commands[-1] == {"action_type": action, "value": ""}
+    await _call(hass, "set_now_playing_overlay_visible", {})
+    assert _client(hass, entry.entry_id).commands[-1]["action_type"] == "overlay_now_playing_toggle"
+    with pytest.raises(vol.Invalid):
+        await _call(hass, "set_now_playing_overlay_visible", {"visible": "maybe"})
+
+
+async def test_set_input_overlay_plate_sends_the_plate(hass: HomeAssistant) -> None:
+    entry = await _setup(hass)
+    await _call(hass, "set_input_overlay_plate", {"plate": "6"})
+    assert _client(hass, entry.entry_id).commands[-1] == {
+        "action_type": "input_overlay_plate_set",
+        "value": "6",
+    }
+    for bad in ({}, {"plate": "7"}):
+        with pytest.raises(vol.Invalid):
+            await _call(hass, "set_input_overlay_plate", bad)
+
+
 async def test_set_input_overlay_visible_maps_to_the_three_actions(hass: HomeAssistant) -> None:
     entry = await _setup(hass)
     for visible, action in (

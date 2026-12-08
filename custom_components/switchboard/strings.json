@@ -330,6 +330,34 @@
         }
       }
     },
+    "set_now_playing_overlay_visible": {
+      "name": "Show/hide now-playing overlays",
+      "description": "Hide every now-playing overlay on the stream with its out animation and keep it away whatever plays, let it show again, or toggle. Needs Switchboard 2026-12-08 or newer.",
+      "fields": {
+        "visible": {
+          "name": "Visible",
+          "description": "true = show, false = hide, toggle = flip (default)."
+        },
+        "entry_id": {
+          "name": "Switchboard instance",
+          "description": "Which Switchboard config entry to send this to. Leave blank when only one is set up."
+        }
+      }
+    },
+    "set_input_overlay_plate": {
+      "name": "Set the mouse's side plate",
+      "description": "Make every Razer Naga V3 Pro mouse on the input overlays draw this side plate. Needs Switchboard 2026-12-08 or newer.",
+      "fields": {
+        "plate": {
+          "name": "Side plate",
+          "description": "How many thumb buttons the plate has: 12, 6 or 2."
+        },
+        "entry_id": {
+          "name": "Switchboard instance",
+          "description": "Which Switchboard config entry to send this to. Leave blank when only one is set up."
+        }
+      }
+    },
     "alert_skip": {
       "name": "Skip alert",
       "description": "End the alert on screen now on a Switchboard alert preset (the gap before the next one still follows).",

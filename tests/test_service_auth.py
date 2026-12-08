@@ -33,6 +33,8 @@ SERVICE_DATA: dict[str, dict] = {
     "afk_snooze": {"seconds": 60},
     "afk_reset_idle": {},
     "set_input_overlay_visible": {},
+    "set_now_playing_overlay_visible": {},
+    "set_input_overlay_plate": {"plate": "6"},
     "set_variable": {"variable": "deaths", "value": "1"},
     "add_to_variable": {"variable": "deaths"},
     "alert_skip": {},

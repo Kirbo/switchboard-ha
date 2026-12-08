@@ -131,6 +131,15 @@ presets simply gets none.
   input overlay (keyboard, mouse, gamepad) on the stream, `"true"` shows them, `"toggle"`
   (default) flips. Needs a Switchboard build from 2026-09-19 or newer; the `Input overlays
   visible` binary sensor mirrors the result.
+- `switchboard.set_now_playing_overlay_visible` — the same switch for the now-playing overlays:
+  `"false"` hides them with their out animation and keeps them away whatever plays, `"true"` lets
+  them follow the music again, `"toggle"` (default) flips. Needs a Switchboard build from
+  2026-12-08 or newer; the `Now-playing overlays visible` binary sensor mirrors the result.
+- `switchboard.set_input_overlay_plate` — `plate: "12" | "6" | "2"`: which side plate every Razer
+  Naga V3 Pro mouse on the input overlays draws (Switchboard 2026-12-08 or newer).
+- `spotify_device_changed` (Switchboard 2026-12-08 or newer) reaches automations as a
+  `switchboard_event` like every other event; the app only sends it while one of its own
+  automations uses the "Playback device changed" trigger.
 - The `Decision waiting` binary sensor (Switchboard 2026-11-08 or newer) is **on** while the app has
   a decision waiting on you — a plugin pairing request, a staged `switchboard://` command or the
   input-capture consent ask — and its `needs` attribute names the kinds (`plugin_pair`,

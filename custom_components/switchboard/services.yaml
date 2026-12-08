@@ -302,6 +302,39 @@ set_input_overlay_visible:
         config_entry:
           integration: switchboard
 
+set_now_playing_overlay_visible:
+  fields:
+    visible:
+      required: false
+      default: toggle
+      selector:
+        select:
+          options:
+            - "true"
+            - "false"
+            - toggle
+    entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: switchboard
+
+set_input_overlay_plate:
+  fields:
+    plate:
+      required: true
+      selector:
+        select:
+          options:
+            - "12"
+            - "6"
+            - "2"
+    entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: switchboard
+
 alert_skip:
   fields:
     preset:

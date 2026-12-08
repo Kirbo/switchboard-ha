@@ -83,6 +83,8 @@ DOCUMENTED_EVENTS: list[dict[str, Any]] = [
         "auto_show_at_ms": 1700000300000,
         "source": "OpenDeck",
     },
+    # 2026-12-08: the now-playing overlays' show / hide switch.
+    {"type": "overlay_now_playing_visibility", "visible": False, "source": "rule"},
     {"type": "decision_waiting_changed", "waiting": True, "needs": ["plugin_pair"]},
     {"type": "hotkey_pressed", "combo": "KEY_LEFTCTRL+KEY_M"},
     {"type": "obs_disk_space", "connection_id": CID, "free_mb": 12698, "low": True},
@@ -236,6 +238,13 @@ DOCUMENTED_EVENTS: list[dict[str, Any]] = [
     {"type": "spotify_song_changed", "now": {"title": "T", "artist": "A", "art_url": "u"}},
     {"type": "spotify_playlist_changed", "now": {"title": "T", "artist": "A", "playlist": "Mix"}},
     {"type": "spotify_playback_started", "now": {"title": "T", "artist": "A"}},
+    # 2026-12-08: playback moved to another Spotify Connect device — no entity reads it.
+    {
+        "type": "spotify_device_changed",
+        "device": "Kirbo-PC",
+        "device_type": "Computer",
+        "previous": "Living room",
+    },
     {"type": "spotify_playback_paused", "now": {"title": "T", "artist": "A"}},
     {"type": "spotify_playback_stopped"},
     {
@@ -688,6 +697,7 @@ API_STATE: dict[str, Any] = {
     "variables": {"deaths": "3", "mode": "gaming"},
     "input_overlay_visible": False,
     "input_overlay_auto_show_at_ms": 1700000300000,
+    "overlay_now_playing_visible": False,
     "decision_waiting": {"waiting": True, "needs": ["plugin_pair"]},
     "obs_sources": {
         CID: [
@@ -817,6 +827,7 @@ def test_api_state_maps_every_documented_field() -> None:
     assert data.afk is False  # machine_state "active"
     assert data.input_overlay_visible is False
     assert data.input_overlay_auto_show_at_ms == 1700000300000
+    assert data.now_playing_overlay_visible is False
     assert data.decision_waiting is True
     assert data.decision_needs == ["plugin_pair"]
     assert data.focused_app == "steam_app_599140"

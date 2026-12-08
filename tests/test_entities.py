@@ -84,6 +84,9 @@ async def test_entities_are_created_from_the_snapshot(hass: HomeAssistant) -> No
     assert overlays.state == "off"
     assert overlays.attributes["auto_show_at"] == "2023-11-14T22:18:20+00:00"
 
+    now_playing = hass.states.get(f"binary_sensor.{hub}_now_playing_overlays_visible")
+    assert now_playing.state == "off"
+
     decision = hass.states.get(f"binary_sensor.{hub}_decision_waiting")
     assert decision.state == "on"
     assert decision.attributes["needs"] == ["plugin_pair"]

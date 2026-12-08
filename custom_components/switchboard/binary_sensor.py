@@ -47,6 +47,7 @@ async def async_setup_entry(
     entities: list[BinarySensorEntity] = [
         SwitchboardAfkSensor(coordinator, entry),
         SwitchboardInputOverlaySensor(coordinator, entry),
+        SwitchboardNowPlayingOverlaySensor(coordinator, entry),
         SwitchboardDecisionWaitingSensor(coordinator, entry),
         SwitchboardAppActiveSensor(coordinator, entry),
         UpdateAvailableSensor(coordinator, entry),
@@ -202,6 +203,26 @@ class SwitchboardAfkSensor(SwitchboardHubEntity, BinarySensorEntity):
                 None if until is None else datetime.fromtimestamp(until / 1000, tz=UTC).isoformat()
             ),
         }
+
+
+class SwitchboardNowPlayingOverlaySensor(SwitchboardHubEntity, BinarySensorEntity):
+    """Whether the now-playing overlays may show on the stream.
+
+    Off = hidden by the app's show / hide switch (`switchboard.set_now_playing_overlay_visible`,
+    a rule, a deck key), whatever plays. On does not mean a track is on screen: the overlay still
+    follows the music.
+    """
+
+    _attr_name = "Now-playing overlays visible"
+    _attr_icon = "mdi:music-box-outline"
+
+    def __init__(self, coordinator, entry) -> None:
+        super().__init__(coordinator, entry)
+        self._attr_unique_id = f"{entry.entry_id}_now_playing_overlay_visible"
+
+    @property
+    def is_on(self) -> bool:
+        return bool(self.coordinator.data.now_playing_overlay_visible)
 
 
 class SwitchboardInputOverlaySensor(SwitchboardHubEntity, BinarySensorEntity):

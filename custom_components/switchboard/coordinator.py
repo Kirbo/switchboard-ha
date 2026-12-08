@@ -153,6 +153,10 @@ class SwitchboardData:
     # auto-show timer brings them back (None = no timer). Kept live by `input_overlay_visibility`.
     input_overlay_visible: bool = True
     input_overlay_auto_show_at_ms: int | None = None
+    # The now-playing overlays may show (app 2026-12-08, additive on /api/state; absent on older
+    # apps = shown). Off = hidden by the app's show / hide switch, whatever plays. Kept live by
+    # `overlay_now_playing_visibility`.
+    now_playing_overlay_visible: bool = True
     # A decision is waiting on the user in the app (app 2026-11-08, additive on /api/state as
     # `decision_waiting`; absent on older apps = nothing waiting): a plugin pairing request, a
     # staged deep-link command or the capture-consent ask. `decision_needs` names the kinds
@@ -518,6 +522,7 @@ def _state_from_snapshot(
         watched_running=bool(apps.get("watched_running")),
         variables={str(k): str(v) for k, v in (raw.get("variables") or {}).items()},
         input_overlay_visible=raw.get("input_overlay_visible", True) is not False,
+        now_playing_overlay_visible=raw.get("overlay_now_playing_visible", True) is not False,
         input_overlay_auto_show_at_ms=raw.get("input_overlay_auto_show_at_ms"),
         **_decision_fields(raw.get("decision_waiting")),
         alerts=_alerts_from_snapshot(raw.get("alerts")),
@@ -1225,6 +1230,11 @@ class SwitchboardCoordinator(DataUpdateCoordinator[SwitchboardData]):
             inst["subs"] = frame.get("subs")
             return True
 
+        if etype == "overlay_now_playing_visibility":
+            # The now-playing overlays' show / hide switch flipped (a rule, a deck key, a service).
+            data.now_playing_overlay_visible = frame.get("visible") is not False
+            return True
+
         if etype == "input_overlay_visibility":
             # The cutscene switch flipped (a deck key, a rule, the app, or its auto-show timer).
             data.input_overlay_visible = frame.get("visible") is not False
@@ -1364,7 +1374,8 @@ class SwitchboardCoordinator(DataUpdateCoordinator[SwitchboardData]):
         # twitch_go_live, twitch_stream_target_restored, navigate_to_view, obs_reconnecting,
         # obs_scene_renamed, obs_launched_local, obs_stream_health, twitch_chat_command,
         # mesh_identity_reset, plugin_paired/removed,
-        # spotify_song_liked/spotify_playlist_track_added, insights_session_ended,
+        # spotify_song_liked/spotify_playlist_track_added, spotify_device_changed,
+        # insights_session_ended,
         # obs_input_mute_changed, obs_sources_changed, obs_source_visibility_changed,
         # twitch_clip_created, obs_disk_space, obs_stream_stalled,
         # overlay_countdown, hotkey_pressed, twitch_chat_message, twitch_moderation,

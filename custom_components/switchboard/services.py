@@ -57,6 +57,8 @@ SERVICE_LIGHT_FLASH = "light_flash"
 SERVICE_AFK_SNOOZE = "afk_snooze"
 SERVICE_AFK_RESET_IDLE = "afk_reset_idle"
 SERVICE_SET_INPUT_OVERLAY_VISIBLE = "set_input_overlay_visible"
+SERVICE_SET_NOW_PLAYING_OVERLAY_VISIBLE = "set_now_playing_overlay_visible"
+SERVICE_SET_INPUT_OVERLAY_PLATE = "set_input_overlay_plate"
 SERVICE_SET_VARIABLE = "set_variable"
 SERVICE_ADD_TO_VARIABLE = "add_to_variable"
 # Alert-preset queue controls → `overlay_alert_<control>` (docs/HA.md "Alert presets").
@@ -147,6 +149,7 @@ ATTR_STEPS = "steps"
 ATTR_BETWEEN = "between"
 ATTR_SECONDS = "seconds"
 ATTR_VISIBLE = "visible"
+ATTR_PLATE = "plate"
 ATTR_DISCORD_ROUTE = "discord_route"
 ATTR_TWITCH_ACCOUNT = "twitch_account"
 ATTR_MULTI_LIVE = "multi_live"
@@ -289,6 +292,14 @@ AFK_RESET_IDLE_SCHEMA = vol.Schema(dict(_ENTRY_FIELD))
 SET_INPUT_OVERLAY_VISIBLE_SCHEMA = vol.Schema(
     {
         vol.Optional(ATTR_VISIBLE, default="toggle"): vol.In(["true", "false", "toggle"]),
+        **_ENTRY_FIELD,
+    }
+)
+
+# The side plate the mouse on the input overlays draws (the Razer Naga V3 Pro's three).
+SET_INPUT_OVERLAY_PLATE_SCHEMA = vol.Schema(
+    {
+        vol.Required(ATTR_PLATE): vol.In(["12", "6", "2"]),
         **_ENTRY_FIELD,
     }
 )
@@ -780,6 +791,22 @@ def async_register_services(hass: HomeAssistant) -> None:
         }[call.data[ATTR_VISIBLE]]
         await _send(coord, {"action_type": action, "value": ""})
 
+    async def handle_set_now_playing_overlay_visible(call: ServiceCall) -> None:
+        coord, _ = _pick(hass, "", call.data[ATTR_ENTRY_ID])
+        action = {
+            "true": "overlay_now_playing_show",
+            "false": "overlay_now_playing_hide",
+            "toggle": "overlay_now_playing_toggle",
+        }[call.data[ATTR_VISIBLE]]
+        await _send(coord, {"action_type": action, "value": ""})
+
+    async def handle_set_input_overlay_plate(call: ServiceCall) -> None:
+        coord, _ = _pick(hass, "", call.data[ATTR_ENTRY_ID])
+        await _send(
+            coord,
+            {"action_type": "input_overlay_plate_set", "value": call.data[ATTR_PLATE]},
+        )
+
     async def handle_afk_reset_idle(call: ServiceCall) -> None:
         coord, _ = _pick(hass, "", call.data[ATTR_ENTRY_ID])
         await _send(coord, {"action_type": "afk_reset_idle", "value": ""})
@@ -902,6 +929,18 @@ def async_register_services(hass: HomeAssistant) -> None:
         SERVICE_SET_INPUT_OVERLAY_VISIBLE,
         handle_set_input_overlay_visible,
         SET_INPUT_OVERLAY_VISIBLE_SCHEMA,
+    )
+    _register(
+        hass,
+        SERVICE_SET_NOW_PLAYING_OVERLAY_VISIBLE,
+        handle_set_now_playing_overlay_visible,
+        SET_INPUT_OVERLAY_VISIBLE_SCHEMA,
+    )
+    _register(
+        hass,
+        SERVICE_SET_INPUT_OVERLAY_PLATE,
+        handle_set_input_overlay_plate,
+        SET_INPUT_OVERLAY_PLATE_SCHEMA,
     )
     _register(hass, SERVICE_DISCORD_VOICE, handle_discord_voice, DISCORD_VOICE_SCHEMA)
     _register(hass, SERVICE_SET_VOLUME, handle_set_volume, SET_VOLUME_SCHEMA)
